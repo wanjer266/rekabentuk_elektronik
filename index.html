@@ -287,6 +287,59 @@ svg.mcirc{width:100%;height:auto;border:1px solid var(--edge);border-radius:6px;
 .ohm-in input{max-width:160px}
 .spin{animation:spin 1.2s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Kod warna perintang */
+.viewfinder canvas.rov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}
+.viewfinder.rmode canvas.rov{display:block}
+.viewfinder.rmode .corners{display:none}
+.rbox{border:1px solid var(--edge);border-radius:8px;padding:14px;background:#F6F7F3;display:grid;gap:6px}
+svg.rsvg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+.rval{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rval b{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}
+.rval span{font-size:17px;color:var(--soft);font-weight:700}
+.rbox p{margin:0}
+.rstate{margin-top:10px;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.rstate i{width:10px;height:10px;border-radius:50%;background:var(--hole);flex:0 0 auto}
+.rstate.scan i{background:#E9B23A;animation:blink 1s ease-in-out infinite}
+.rstate.lock i{background:var(--led)}
+.rstate.lock{color:#145C37;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:10px 14px;font-family:var(--display);font-weight:650;font-size:15px;cursor:pointer;line-height:1.2}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rbands{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.rband{border:1px solid var(--edge);border-radius:8px;padding:8px 10px;background:var(--surface)}
+.rband small{display:block;font-size:12px;color:var(--soft)}
+.rband .sw{display:flex;align-items:center;gap:8px;margin-top:4px}
+.rband .sw i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
+.rband .sw i.none{background:repeating-linear-gradient(45deg,#fff 0 3px,var(--hole) 3px 5px)}
+.rband select{margin:0;padding:7px 8px;font-size:15px}
+.rband em{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-top:4px}
+.ctab td:first-child{text-align:left}
+.ctab i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.25);vertical-align:-2px;margin-right:6px}
+/* Analitik ketepatan */
+.conds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.conds{grid-template-columns:1fr}}
+.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:10px}
+.astat{border:1px solid var(--edge);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.astat small{display:block;font-size:12px;color:var(--soft);line-height:1.3}
+.astat b{display:block;font-family:var(--display);font-stretch:112%;font-weight:800;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.hbars{display:grid;gap:8px;margin-top:8px}
+.hbar{display:grid;grid-template-columns:minmax(70px,110px) 1fr 82px;gap:8px;align-items:center;font-size:13px}
+.hbar>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .track{height:10px;background:var(--board)}
+.hbar .fill{height:100%;background:var(--rail-blue);border-radius:0 4px 4px 0}
+.hbar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.hbar em small{color:var(--soft);font-weight:400}
+.cgrid{display:grid;gap:14px;margin-top:6px}
+@media(min-width:640px){.cgrid{grid-template-columns:repeat(3,1fr)}}
+.cgrid h4{font-family:var(--display);font-weight:700;font-size:14px;margin:0}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend i.ln{height:3px;border-radius:2px;vertical-align:3px}
+svg.achart{width:100%;max-width:560px;height:auto;display:block;margin-top:6px;font-family:var(--body);overflow:visible}
+.reco{margin-top:10px;padding:10px 14px;border-left:4px solid var(--rail-blue);background:#EBF0FB;color:#173A8C;font-size:14px;max-width:62ch}
+.conf-list{margin:6px 0 0;padding-left:20px;font-size:14px}
+.conf-list li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -316,6 +369,7 @@ svg.mcirc{width:100%;height:auto;border:1px solid var(--edge);border-radius:6px;
     <div class="viewfinder" id="viewfinder">
       <video id="video" playsinline muted></video>
       <div class="corners"><i></i><i></i><i></i><i></i></div>
+      <canvas class="rov" id="rOv" width="480" height="480" aria-hidden="true"></canvas>
       <div class="cam-empty" id="camPh">
         <div>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
@@ -348,6 +402,7 @@ svg.mcirc{width:100%;height:auto;border:1px solid var(--edge);border-radius:6px;
 
     <nav class="tabs" role="tablist">
       <button class="tab" role="tab" aria-selected="true" data-mode="imbas">Imbas</button>
+      <button class="tab" role="tab" aria-selected="false" data-mode="warna">Kod Warna</button>
       <button class="tab" role="tab" aria-selected="false" data-mode="latih">Latih AI</button>
       <button class="tab" role="tab" aria-selected="false" data-mode="litar">Bina Litar</button>
       <button class="tab" role="tab" aria-selected="false" data-mode="lab">Makmal Litar</button>
@@ -364,6 +419,44 @@ svg.mcirc{width:100%;height:auto;border:1px solid var(--edge);border-radius:6px;
       <div id="infoArea"><div class="empty">Belum ada komponen dikesan.</div></div>
       <h3>Komponen topik ini <span class="found-count" id="kolCount"></span></h3>
       <div class="parts" id="koleksi"></div>
+    </div>
+
+    <!-- Kod Warna Perintang -->
+    <div class="view" id="view-warna">
+      <h2>Baca kod warna perintang</h2>
+      <details class="info"><summary>Cara guna</summary><div>
+        <p>1. Hidupkan kamera. Letakkan perintang mendatar di atas kertas putih, di bawah cahaya yang terang.</p>
+        <p>2. Dekatkan kamera sehingga badan perintang memenuhi jalur panduan bergaris putus-putus. Kaki wayar boleh berada di luar jalur.</p>
+        <p>3. AI membaca setiap jalur warna dan mengira nilai rintangan. Apabila bacaan stabil, titik bertukar hijau dan nilai disebut.</p>
+        <p>4. Jika ada warna tersalah baca, betulkan jalur itu di bawah. Nilai dikira semula serta-merta.</p>
+      </div></details>
+      <div class="rbox">
+        <svg class="rsvg" id="rSvg" viewBox="0 0 320 90" role="img" aria-label="Perintang yang dibaca"></svg>
+        <div class="rval"><b id="rVal">–</b><span id="rTol"></span></div>
+        <p class="small" id="rCalc"></p>
+        <p class="small" id="rRange"></p>
+      </div>
+      <div class="rstate" id="rState"><i></i><span>Hidupkan kamera di atas untuk mula membaca.</span></div>
+      <div class="actions">
+        <button class="btn" id="btnRFreeze">Bekukan bacaan</button>
+        <button class="btn line" id="btnRFlip">Terbalikkan arah</button>
+        <div class="seg" role="group" aria-label="Bilangan jalur"><button data-nb="4" aria-pressed="true">4 jalur</button><button data-nb="5" aria-pressed="false">5 jalur</button></div>
+      </div>
+      <div class="note" id="rFb"></div>
+      <h3>Jalur warna</h3>
+      <div class="rbands" id="rBands"></div>
+      <details class="info" style="margin-top:12px"><summary>Jadual kod warna</summary><div style="max-width:none"><div class="scroll" style="margin:0"><table class="ctab" id="rTable"></table></div></div></details>
+
+      <h3>Latihan kod warna</h3>
+      <details class="info"><summary>Cara bermain</summary><div><p>Baca jalur warna perintang di bawah dan taip nilainya dalam ohm. Contoh cara menaip: 4700, 4.7k atau 4k7.</p></div></details>
+      <svg class="rsvg" id="rqSvg" viewBox="0 0 320 90" role="img" aria-label="Perintang latihan"></svg>
+      <div class="ohm-in" style="margin-top:6px">
+        <label class="field" style="margin:0;flex:1;max-width:180px">Nilai (Ω)<input id="rqAns" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <button class="btn" id="btnRqCheck">Semak</button>
+        <button class="btn line" id="btnRqNew">Perintang lain</button>
+      </div>
+      <p class="small" id="rqStreak" style="margin:8px 0 0"></p>
+      <div class="note" id="rqFb"></div>
     </div>
 
     <!-- Latih AI -->
@@ -561,15 +654,29 @@ svg.mcirc{width:100%;height:auto;border:1px solid var(--edge);border-radius:6px;
       <h2>Uji ketepatan AI</h2>
       <details class="info"><summary>Cara guna</summary><div><p>Pilih komponen yang sedang dipegang, halakan ke kamera dan rekod.</p><p>Gunakan komponen atau latar yang tidak digunakan semasa latihan supaya keputusannya jujur.</p></div></details>
       <label class="field">Komponen sebenar<select id="ujiActual"></select></label>
+      <div class="conds">
+        <label class="field">Pencahayaan<select id="cLight"><option>Terang</option><option>Sederhana</option><option>Malap</option></select></label>
+        <label class="field">Latar<select id="cBg"><option>Putih kosong</option><option>Berwarna</option><option>Bersepah</option></select></label>
+        <label class="field">Sudut<select id="cAng"><option>Depan</option><option>Condong</option><option>Sisi</option></select></label>
+      </div>
       <div class="actions">
         <button class="btn" id="btnRec">Rekod 30 sampel</button>
-        <button class="btn line" id="btnCsv">Muat turun CSV</button>
+        <button class="btn line" id="btnCsv">CSV matriks</button>
+        <button class="btn line" id="btnCsvRaw">CSV data mentah</button>
         <button class="btn line" id="btnClr">Kosongkan data</button>
       </div>
       <div class="rec"><div id="recProg"></div></div>
+      <div class="note" id="ujiFb"></div>
       <div class="acc"><b id="accAll">–</b><span id="accN">ketepatan keseluruhan</span></div>
       <div class="scroll" id="matrix"></div>
       <details class="info"><summary>Cara membaca jadual</summary><div><p>Baris ialah komponen sebenar, lajur ialah ramalan AI. Hijau bermaksud betul, merah bermaksud AI tersalah kenal.</p></div></details>
+
+      <h3>Analitik ketepatan</h3>
+      <details class="info"><summary>Untuk apa analitik ini?</summary><div>
+        <p>Setiap sampel dirakam bersama keadaan ujian: pencahayaan, latar dan sudut. Analitik ini menunjukkan keadaan yang melemahkan AI, komponen yang paling sukar dikenal, dan ambang keyakinan yang paling sesuai.</p>
+        <p>Untuk kajian yang adil, rekod setiap komponen dalam setiap keadaan dengan bilangan sampel yang sama.</p>
+      </div></details>
+      <div id="analytics"></div>
     </div>
 
     <!-- Papan Markah -->
@@ -1034,7 +1141,7 @@ function handlePreds(preds) {
   $("camTop").textContent = compName(key);
   $("camPct").textContent = isNone(key) ? "" : "keyakinan " + Math.round(p * 100) + "%";
 
-  if (recording) recordSample(key);
+  if (recording) recordSample(key, p);
 
   if (!isNone(key) && p >= CONFIG.THRESHOLD) {
     if (key === cand) candCount++; else { cand = key; candCount = 1; }
@@ -1116,6 +1223,10 @@ function showInfo(k) {
     </div>`;
   if (k === "Multimeter") $("infoArea").insertAdjacentHTML("beforeend", `<div class="actions"><button class="btn" id="btnGoMeter">Buka multimeter maya</button></div>`);
   if ($("btnGoMeter")) $("btnGoMeter").onclick = () => document.querySelector('.tab[data-mode="meter"]').click();
+  if (k === "Perintang") {
+    $("infoArea").insertAdjacentHTML("beforeend", `<div class="actions"><button class="btn" id="btnGoWarna">Baca kod warna perintang ini</button></div>`);
+    $("btnGoWarna").onclick = () => document.querySelector('.tab[data-mode="warna"]').click();
+  }
   speak(`${c.nama}. ${c.fungsi}`);
   discovered.add(k);
   store("ik_kol", [...discovered]);
@@ -2336,27 +2447,48 @@ $("btnSend").onclick = async () => {
 };
 
 /* =========================================================
-   MOD UJI KETEPATAN (Matriks Kekeliruan)
+   MOD UJI KETEPATAN (Matriks Kekeliruan + Analitik)
    ========================================================= */
 let MX = load("ik_mx", {});
-let recording = false, recLeft = 0, recActual = null, clearArmed = false;
+let SMP = load("ik_smp", []);   // sampel mentah: {a, p, c, L, B, S, t}
+const SMP_MAX = 5000;
+const COND = {
+  L: { nm: "Pencahayaan", el: "cLight", opts: ["Terang", "Sederhana", "Malap"] },
+  B: { nm: "Latar", el: "cBg", opts: ["Putih kosong", "Berwarna", "Bersepah"] },
+  S: { nm: "Sudut", el: "cAng", opts: ["Depan", "Condong", "Sisi"] }
+};
+let recording = false, recLeft = 0, recActual = null, recCond = null, clearArmed = false;
+(() => {
+  const saved = load("ik_cond", {});
+  Object.entries(COND).forEach(([k, c]) => {
+    if (saved[k] && c.opts.includes(saved[k])) $(c.el).value = saved[k];
+    $(c.el).onchange = () => { const o = {}; Object.entries(COND).forEach(([kk, cc]) => o[kk] = $(cc.el).value); store("ik_cond", o); };
+  });
+})();
 $("btnRec").onclick = () => {
+  if (!simulate && !(stream && video.videoWidth)) { note($("ujiFb"), "bad", "Hidupkan kamera di atas dahulu, kemudian rekod."); return; }
+  hideNote($("ujiFb"));
   recActual = $("ujiActual").value;
+  recCond = { L: $("cLight").value, B: $("cBg").value, S: $("cAng").value };
   recLeft = CONFIG.REC_SAMPLES;
   recording = true;
   $("btnRec").disabled = true;
   $("recProg").style.width = "0%";
 };
-function recordSample(predKey) {
+function recordSample(predKey, conf) {
   MX[recActual] = MX[recActual] || {};
   MX[recActual][predKey] = (MX[recActual][predKey] || 0) + 1;
+  SMP.push({ a: recActual, p: predKey, c: Math.round((conf || 0) * 1000) / 1000, L: recCond.L, B: recCond.B, S: recCond.S, t: Date.now() });
+  if (SMP.length > SMP_MAX) SMP = SMP.slice(-SMP_MAX);
   recLeft--;
   $("recProg").style.width = ((CONFIG.REC_SAMPLES - recLeft) / CONFIG.REC_SAMPLES * 100) + "%";
   if (recLeft <= 0) {
     recording = false;
     $("btnRec").disabled = false;
     store("ik_mx", MX);
+    store("ik_smp", SMP);
     renderMatrix();
+    renderAnalytics();
     speak("Rakaman selesai");
   }
 }
@@ -2385,6 +2517,151 @@ function renderMatrix() {
   $("accAll").textContent = Math.round(correct / total * 100) + "%";
   $("accN").textContent = `ketepatan keseluruhan, ${correct} daripada ${total} sampel betul`;
 }
+
+/* ---------- Analitik ---------- */
+const pct = x => x == null || isNaN(x) ? "–" : Math.round(x * 100) + "%";
+const avgOf = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const C_OK = "#1F4FBF", C_BAD = "#B5652A";   // biru = betul, tembaga = salah (selamat buta warna)
+function groupAcc(list, fn) {
+  const g = {};
+  list.forEach(s => { const k = fn(s); if (k == null) return; g[k] = g[k] || { n: 0, ok: 0 }; g[k].n++; if (s.a === s.p) g[k].ok++; });
+  return g;
+}
+function hbars(rows) {
+  if (!rows.length) return `<p class="small" style="margin:6px 0 0">Belum ada data.</p>`;
+  return `<div class="hbars">` + rows.map(r =>
+    `<div class="hbar" title="${esc(r.label)}: ${pct(r.v)} betul (${r.ok} daripada ${r.n} sampel)"><span>${esc(r.label)}</span><div class="track"><div class="fill" style="width:${(r.v * 100).toFixed(1)}%"></div></div><em>${pct(r.v)} <small>n=${r.n}</small></em></div>`
+  ).join("") + `</div>`;
+}
+function histSvg(okC, badC) {
+  const W = 340, H = 170, pl = 30, pr = 16, pt = 10, pb = 30, B = 10;
+  const bins = a => { const h = Array(B).fill(0); a.forEach(c => h[Math.min(B - 1, Math.max(0, Math.floor(c * B)))]++); return h; };
+  const hb = bins(okC), hw = bins(badC);
+  const mx = Math.max(1, ...hb, ...hw);
+  const iw = W - pl - pr, ih = H - pt - pb, bw = iw / B;
+  const y = v => pt + ih * (1 - v / mx);
+  let s = `<svg class="achart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Taburan keyakinan AI bagi ramalan betul dan salah">`;
+  [0, 0.5, 1].forEach(f => {
+    const v = Math.round(mx * f), yy = y(mx * f);
+    s += `<line x1="${pl}" y1="${yy}" x2="${W - pr}" y2="${yy}" stroke="#E3E6DF" stroke-width="1"/><text x="${pl - 5}" y="${yy + 4}" font-size="10" text-anchor="end" fill="#59636F">${v}</text>`;
+  });
+  for (let i = 0; i < B; i++) {
+    const x0 = pl + i * bw, w = (bw - 6) / 2;
+    const lab = `${i * 10}–${(i + 1) * 10}%`;
+    [[hb[i], C_OK, x0 + 2, "betul"], [hw[i], C_BAD, x0 + 4 + w, "salah"]].forEach(([v, col, x, nm]) => {
+      if (!v) return;
+      const yy = y(v), hh = pt + ih - yy;
+      s += `<path d="M${x} ${pt + ih}V${yy + Math.min(3, hh)}q0 -3 3 -3h${w - 6}q3 0 3 3V${pt + ih}z" fill="${col}"><title>Keyakinan ${lab}: ${v} ramalan ${nm}</title></path>`;
+    });
+  }
+  s += `<line x1="${pl}" y1="${pt + ih}" x2="${W - pr}" y2="${pt + ih}" stroke="#9AA1A9" stroke-width="1"/>`;
+  for (let i = 0; i <= B; i += 2) s += `<text x="${pl + i * bw}" y="${H - pb + 14}" font-size="10" text-anchor="middle" fill="#59636F">${i * 10}%</text>`;
+  s += `<text x="${pl + iw / 2}" y="${H - 2}" font-size="10" text-anchor="middle" fill="#59636F">Keyakinan AI</text>`;
+  return s + `</svg>`;
+}
+function thrData(S) {
+  const pts = [];
+  for (let i = 0; i <= 9; i++) {
+    const t = +(0.5 + i * 0.05).toFixed(2);
+    const acc = S.filter(s => s.c >= t);
+    const ok = acc.filter(s => s.a === s.p).length;
+    pts.push({ t, k: acc.length, cov: acc.length / S.length, acc: acc.length ? ok / acc.length : null });
+  }
+  return pts;
+}
+function thrSvg(pts) {
+  const W = 340, H = 190, pl = 34, pr = 16, pt = 16, pb = 30;
+  const iw = W - pl - pr, ih = H - pt - pb;
+  const x = t => pl + (t - 0.5) / 0.45 * iw;
+  const y = v => pt + (1 - v) * ih;
+  let s = `<svg class="achart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ketepatan dan liputan pada setiap ambang keyakinan">`;
+  [0, 0.5, 1].forEach(v => s += `<line x1="${pl}" y1="${y(v)}" x2="${W - pr}" y2="${y(v)}" stroke="#E3E6DF" stroke-width="1"/><text x="${pl - 5}" y="${y(v) + 4}" font-size="10" text-anchor="end" fill="#59636F">${v * 100}%</text>`);
+  const th = CONFIG.THRESHOLD;
+  if (th >= 0.5 && th <= 0.95) s += `<line x1="${x(th)}" y1="${pt}" x2="${x(th)}" y2="${pt + ih}" stroke="#59636F" stroke-width="1" stroke-dasharray="3 3"/><text x="${x(th) - 4}" y="${pt + ih - 6}" font-size="10" text-anchor="end" fill="#59636F">Ambang semasa</text>`;
+  const line = (key, col) => {
+    const p = pts.filter(q => q[key] != null);
+    if (!p.length) return "";
+    let o = `<path d="${p.map((q, i) => (i ? "L" : "M") + x(q.t).toFixed(1) + " " + y(q[key]).toFixed(1)).join("")}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+    p.forEach(q => o += `<circle cx="${x(q.t)}" cy="${y(q[key])}" r="4" fill="${col}" stroke="#fff" stroke-width="2"><title>Ambang ${pct(q.t)}: ${key === "acc" ? "ketepatan" : "liputan"} ${pct(q[key])} (${q.k} sampel diterima)</title></circle>`);
+    return o;
+  };
+  s += line("cov", C_BAD) + line("acc", C_OK);
+  const last = pts[pts.length - 1];
+  if (last.acc != null) s += `<text x="${x(last.t) - 6}" y="${y(last.acc) - 8}" font-size="10" text-anchor="end" fill="#1B2330">Ketepatan</text>`;
+  s += `<text x="${x(last.t) - 6}" y="${Math.min(pt + ih - 4, y(last.cov) + 16)}" font-size="10" text-anchor="end" fill="#1B2330">Liputan</text>`;
+  s += `<line x1="${pl}" y1="${pt + ih}" x2="${W - pr}" y2="${pt + ih}" stroke="#9AA1A9" stroke-width="1"/>`;
+  for (let i = 0; i <= 9; i += 2) { const t = 0.5 + i * 0.05; s += `<text x="${x(t)}" y="${H - pb + 14}" font-size="10" text-anchor="middle" fill="#59636F">${Math.round(t * 100)}%</text>`; }
+  s += `<text x="${pl + iw / 2}" y="${H - 2}" font-size="10" text-anchor="middle" fill="#59636F">Ambang keyakinan</text>`;
+  return s + `</svg>`;
+}
+function renderAnalytics() {
+  const el = $("analytics");
+  const S = SMP;
+  if (!S.length) { el.innerHTML = `<div class="empty">Belum ada data analitik. Pilih komponen dan keadaan ujian, kemudian rekod sampel.</div>`; return; }
+  const n = S.length, okS = S.filter(s => s.a === s.p), badS = S.filter(s => s.a !== s.p);
+  const cls = [...new Set(S.flatMap(s => [s.a, s.p]))];
+  const st = cls.map(k => {
+    const tp = S.filter(s => s.a === k && s.p === k).length, act = S.filter(s => s.a === k).length, prd = S.filter(s => s.p === k).length;
+    const P = prd ? tp / prd : 0, R = act ? tp / act : 0;
+    return { k, tp, act, prd, P, R, F: P + R ? 2 * P * R / (P + R) : 0 };
+  });
+  const withAct = st.filter(s => s.act);
+  const macroF = avgOf(withAct.map(s => s.F));
+
+  let h = `<div class="astats">
+    <div class="astat"><small>Sampel</small><b>${n}</b></div>
+    <div class="astat"><small>Ketepatan</small><b>${pct(okS.length / n)}</b></div>
+    <div class="astat"><small>Purata F1 (makro)</small><b>${pct(macroF)}</b></div>
+    <div class="astat"><small>Keyakinan purata, betul</small><b>${pct(avgOf(okS.map(s => s.c)))}</b></div>
+    <div class="astat"><small>Keyakinan purata, salah</small><b>${pct(avgOf(badS.map(s => s.c)))}</b></div>
+  </div>`;
+
+  const byComp = groupAcc(S, s => s.a);
+  const compRows = Object.entries(byComp).map(([k, g]) => ({ label: compShort(k), v: g.ok / g.n, ok: g.ok, n: g.n })).sort((a, b) => b.v - a.v || b.n - a.n);
+  h += `<h3>Ketepatan ikut komponen</h3>${hbars(compRows)}`;
+
+  h += `<h3>Ketepatan ikut keadaan ujian</h3><div class="cgrid">` + Object.entries(COND).map(([key, c]) => {
+    const g = groupAcc(S, s => s[key]);
+    const rows = c.opts.filter(o => g[o]).map(o => ({ label: o, v: g[o].ok / g[o].n, ok: g[o].ok, n: g[o].n }));
+    return `<div><h4>${c.nm}</h4>${hbars(rows)}</div>`;
+  }).join("") + `</div>`;
+  const condNote = Object.entries(COND).map(([key, c]) => {
+    const g = groupAcc(S, s => s[key]);
+    const rows = c.opts.filter(o => g[o] && g[o].n >= 10).map(o => ({ o, v: g[o].ok / g[o].n }));
+    if (rows.length < 2) return null;
+    rows.sort((a, b) => b.v - a.v);
+    const gap = rows[0].v - rows[rows.length - 1].v;
+    return gap >= 0.1 ? `${c.nm.toLowerCase()} ${rows[rows.length - 1].o.toLowerCase()} menurunkan ketepatan sebanyak ${Math.round(gap * 100)} mata peratus berbanding ${rows[0].o.toLowerCase()}` : null;
+  }).filter(Boolean);
+  if (condNote.length) h += `<div class="reco">Dapatan: ${esc(condNote.join("; "))}.</div>`;
+
+  h += `<h3>Taburan keyakinan AI</h3>
+    <div class="legend"><span><i style="background:${C_OK}"></i>Ramalan betul</span><span><i style="background:${C_BAD}"></i>Ramalan salah</span></div>
+    ${histSvg(okS.map(s => s.c), badS.map(s => s.c))}
+    <p class="small" style="margin:6px 0 0">Model yang baik meletakkan ramalan betul di sebelah kanan dan ramalan salah di sebelah kiri.</p>`;
+
+  const pts = thrData(S);
+  const best = pts.find(p => p.acc != null && p.acc >= 0.95 && p.k >= 10);
+  const curA = S.filter(s => s.c >= CONFIG.THRESHOLD), curOk = curA.filter(s => s.a === s.p).length;
+  h += `<h3>Analisis ambang keyakinan</h3>
+    <div class="legend"><span><i class="ln" style="background:${C_OK}"></i>Ketepatan ramalan yang diterima</span><span><i class="ln" style="background:${C_BAD}"></i>Liputan (sampel yang diterima)</span></div>
+    ${thrSvg(pts)}
+    <div class="reco">Pada ambang semasa (${pct(CONFIG.THRESHOLD)}), ${pct(curA.length / n)} sampel diterima dengan ketepatan ${curA.length ? pct(curOk / curA.length) : "–"}. ${best ? `Ambang terendah yang mencapai ketepatan sekurang-kurangnya 95% ialah ${pct(best.t)}, dengan liputan ${pct(best.cov)}.` : "Belum ada ambang yang mencapai ketepatan 95%. Tambah gambar latihan atau baiki pencahayaan."}</div>`;
+
+  const conf = {};
+  badS.forEach(s => { const k = s.a + "→" + s.p; conf[k] = (conf[k] || 0) + 1; });
+  const top = Object.entries(conf).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  h += `<h3>Kekeliruan paling kerap</h3>` + (top.length
+    ? `<ol class="conf-list">${top.map(([k, v]) => { const [a, p] = k.split("→"); return `<li><b>${esc(compShort(a))}</b> dikenal sebagai <b>${esc(compShort(p))}</b>: ${v} kali</li>`; }).join("")}</ol>`
+    : `<p class="small" style="margin:6px 0 0">Tiada kekeliruan direkodkan.</p>`);
+
+  h += `<h3>Kejituan, dapatan semula dan F1</h3>
+    <details class="info"><summary>Maksud istilah</summary><div><p>Kejituan: daripada semua kali AI menyebut komponen ini, berapa peratus yang betul.</p><p>Dapatan semula: daripada semua sampel komponen ini, berapa peratus yang dikenal dengan betul.</p><p>F1: purata seimbang kedua-duanya.</p></div></details>
+    <div class="scroll" style="margin-top:4px"><table><tr><th style="text-align:left">Komponen</th><th>Sampel</th><th>Kejituan</th><th>Dapatan semula</th><th>F1</th></tr>${withAct.sort((a, b) => b.F - a.F).map(s =>
+      `<tr><td style="text-align:left">${esc(compShort(s.k))}</td><td>${s.act}</td><td>${pct(s.P)}</td><td>${pct(s.R)}</td><td><b>${pct(s.F)}</b></td></tr>`).join("")}</table></div>`;
+  el.innerHTML = h;
+}
+
 $("btnClr").onclick = () => {
   if (!clearArmed) {
     clearArmed = true;
@@ -2394,8 +2671,16 @@ $("btnClr").onclick = () => {
   }
   clearArmed = false;
   $("btnClr").textContent = "Kosongkan data";
-  MX = {}; store("ik_mx", MX); renderMatrix();
+  MX = {}; store("ik_mx", MX);
+  SMP = []; store("ik_smp", SMP);
+  renderMatrix(); renderAnalytics();
 };
+function downloadCsv(csv, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" }));
+  a.download = name;
+  a.click();
+}
 $("btnCsv").onclick = () => {
   const cls = keys;
   let csv = "Sebenar/Ramalan," + cls.map(compShort).join(",") + ",Ketepatan\n";
@@ -2403,11 +2688,357 @@ $("btnCsv").onclick = () => {
     const t = Object.values(MX[a]).reduce((x, y) => x + y, 0);
     csv += compShort(a) + "," + cls.map(p => MX[a][p] || 0).join(",") + "," + Math.round((MX[a][a] || 0) / t * 100) + "%\n";
   });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "ketepatan_imbaskomp.csv";
-  a.click();
+  downloadCsv(csv, "ketepatan_imbaskomp.csv");
 };
+$("btnCsvRaw").onclick = () => {
+  if (!SMP.length) { note($("ujiFb"), "info", "Belum ada data mentah untuk dimuat turun."); return; }
+  const pad = v => String(v).padStart(2, "0");
+  const ts = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  let csv = "Masa,Sebenar,Ramalan,Betul,Keyakinan,Pencahayaan,Latar,Sudut\n";
+  SMP.forEach(s => csv += [ts(s.t), compShort(s.a), compShort(s.p), s.a === s.p ? 1 : 0, s.c, s.L, s.B, s.S].join(",") + "\n");
+  downloadCsv(csv, "data_mentah_imbaskomp.csv");
+};
+
+/* =========================================================
+   MOD KOD WARNA PERINTANG
+   ========================================================= */
+const RC = {
+  hitam:  { nm: "Hitam",  hex: "#1B1B1B", d: 0, m: 0 },
+  perang: { nm: "Perang", hex: "#7B4A2A", d: 1, m: 1, t: 1 },
+  merah:  { nm: "Merah",  hex: "#D22B3C", d: 2, m: 2, t: 2 },
+  jingga: { nm: "Jingga", hex: "#F07F1E", d: 3, m: 3 },
+  kuning: { nm: "Kuning", hex: "#F2D024", d: 4, m: 4 },
+  hijau:  { nm: "Hijau",  hex: "#1E9E5A", d: 5, m: 5, t: 0.5 },
+  biru:   { nm: "Biru",   hex: "#1F4FBF", d: 6, m: 6, t: 0.25 },
+  ungu:   { nm: "Ungu",   hex: "#7A3FB8", d: 7, m: 7, t: 0.1 },
+  kelabu: { nm: "Kelabu", hex: "#8A8F96", d: 8, m: 8, t: 0.05 },
+  putih:  { nm: "Putih",  hex: "#F4F4F4", d: 9, m: 9 },
+  emas:   { nm: "Emas",   hex: "#C9A13B", m: -1, t: 5 },
+  perak:  { nm: "Perak",  hex: "#BFC5CC", m: -2, t: 10 },
+  tiada:  { nm: "Tiada",  hex: null, t: 20 }
+};
+const R_DIG = ["hitam", "perang", "merah", "jingga", "kuning", "hijau", "biru", "ungu", "kelabu", "putih"];
+const R_MUL = [...R_DIG, "emas", "perak"];
+const R_TOL = ["perang", "merah", "hijau", "biru", "ungu", "kelabu", "emas", "perak", "tiada"];
+const E12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82];
+const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
+const E96 = [100,102,105,107,110,113,115,118,121,124,127,130,133,137,140,143,147,150,154,158,162,165,169,174,178,182,187,191,196,200,205,210,215,221,226,232,237,243,249,255,261,267,274,280,287,294,301,309,316,324,332,340,348,357,365,374,383,392,402,412,422,432,442,453,464,475,487,499,511,523,536,549,562,576,590,604,619,634,649,665,681,698,715,732,750,768,787,806,825,845,866,887,909,931,953,976];
+const R_DE = 18;                                  // beza warna minimum (Lab) antara jalur dan badan
+const RG = { x0: 24, x1: 216, y0: 110, y1: 130 };  // jalur panduan dalam bingkai 240 x 240
+const R = { nb: 4, bands: ["kuning", "ungu", "merah", "emas"], frozen: false, flip: false, hist: [], lastRaw: null, shown: "", spoken: "" };
+
+const rRoles = nb => nb === 5 ? ["Digit 1", "Digit 2", "Digit 3", "Pendarab", "Toleransi"] : ["Digit 1", "Digit 2", "Pendarab", "Toleransi"];
+const rOpts = (nb, i) => { const r = rRoles(nb)[i]; return r === "Pendarab" ? R_MUL : r === "Toleransi" ? R_TOL : R_DIG; };
+const SUP = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+const sup = m => String(m).split("").map(c => SUP[c] || c).join("");
+const grp = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const trimNum = x => String(Math.round(x * 1000) / 1000);
+function fmtOhm(v) {
+  if (v >= 1e6) return trimNum(v / 1e6) + " MΩ";
+  if (v >= 1e3) return trimNum(v / 1e3) + " kΩ";
+  return trimNum(v) + " Ω";
+}
+const fmtMul = m => m >= 0 ? grp(Math.pow(10, m)) : (m === -1 ? "0.1" : "0.01");
+const speakOhm = v => fmtOhm(v).replace(" MΩ", " mega ohm").replace(" kΩ", " kilo ohm").replace(" Ω", " ohm").replace(".", " perpuluhan ");
+function rCalc(nb, b) {
+  const nd = nb - 2;
+  const digs = b.slice(0, nd).map(k => RC[k] && RC[k].d);
+  if (digs.some(d => d === undefined)) return null;
+  const sig = digs.reduce((a, d) => a * 10 + d, 0);
+  const m = RC[b[nd]] && RC[b[nd]].m;
+  if (m === undefined) return null;
+  const tol = (RC[b[nd + 1]] && RC[b[nd + 1]].t) || 20;
+  const v = Math.round(sig * Math.pow(10, m) * 1000) / 1000;
+  const std = nd === 2 ? E24.includes(sig) : (E96.includes(sig) || (sig % 10 === 0 && E24.includes(sig / 10)));
+  return { v, sig, m, tol, std, digs };
+}
+function resistorSvg(bands, nb) {
+  let s = `<line x1="8" y1="45" x2="72" y2="45" stroke="#9AA1A9" stroke-width="5" stroke-linecap="round"/><line x1="248" y1="45" x2="312" y2="45" stroke="#9AA1A9" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<rect x="70" y="22" width="180" height="46" rx="20" fill="#E8D3A9" stroke="#B89C6A" stroke-width="1.5"/>`;
+  const pos = nb === 5 ? [96, 119, 142, 165, 214] : [102, 128, 154, 212];
+  bands.forEach((k, i) => {
+    const c = RC[k];
+    if (!c || !c.hex || pos[i] === undefined) return;
+    s += `<rect x="${pos[i] - 7}" y="22.75" width="14" height="44.5" fill="${c.hex}" stroke="rgba(0,0,0,.18)"><title>${c.nm}</title></rect>`;
+  });
+  return s;
+}
+function bandMeaning(role, k) {
+  const c = RC[k];
+  if (!c) return "";
+  if (role === "Pendarab") return "× " + fmtMul(c.m);
+  if (role === "Toleransi") return "±" + c.t + "%";
+  return "Nilai " + c.d;
+}
+function rExplain(nb, bands) {
+  const r = rCalc(nb, bands);
+  if (!r) return "";
+  const roles = rRoles(nb);
+  const parts = bands.map((k, i) => `${RC[k].nm} (${bandMeaning(roles[i], k).replace("Nilai ", "")})`);
+  return `${parts.join(", ")}. Maka ${r.digs.join("")} × ${fmtMul(r.m)} = ${fmtOhm(r.v)} ±${r.tol}%.`;
+}
+function setRState(cls, text) {
+  $("rState").className = "rstate " + cls;
+  $("rState").querySelector("span").textContent = text;
+}
+function updFreezeBtn() { $("btnRFreeze").textContent = R.frozen ? "Sambung imbasan" : "Bekukan bacaan"; }
+function renderResistor(force) {
+  const sig = R.nb + ":" + R.bands.join(",");
+  if (!force && sig === R.shown) return;
+  R.shown = sig;
+  $("rSvg").innerHTML = resistorSvg(R.bands, R.nb);
+  const r = rCalc(R.nb, R.bands);
+  if (!r) {
+    $("rVal").textContent = "–"; $("rTol").textContent = ""; $("rCalc").textContent = ""; $("rRange").textContent = "";
+  } else {
+    $("rVal").textContent = fmtOhm(r.v);
+    $("rTol").textContent = "±" + r.tol + "%";
+    $("rCalc").textContent = `Kiraan: ${r.digs.join("")} × 10${sup(r.m)} Ω = ${grp(trimNum(r.v))} Ω`;
+    $("rRange").textContent = `Julat sebenar: ${fmtOhm(r.v * (1 - r.tol / 100))} hingga ${fmtOhm(r.v * (1 + r.tol / 100))}`;
+  }
+  if (r && !r.std) note($("rFb"), "info", `Nilai ${r.digs.join("")} bukan nilai piawai siri ${R.nb === 5 ? "E96" : "E24"}. Mungkin ada jalur tersalah baca atau arah bacaan terbalik. Semak jalur di bawah.`);
+  else hideNote($("rFb"));
+  $("rBands").innerHTML = rRoles(R.nb).map((role, i) => {
+    const k = R.bands[i], c = RC[k];
+    return `<div class="rband"><small>${role}</small><div class="sw"><i class="${c && c.hex ? "" : "none"}" style="${c && c.hex ? "background:" + c.hex : ""}"></i><select data-bi="${i}" aria-label="${role}">${rOpts(R.nb, i).map(o => `<option value="${o}" ${o === k ? "selected" : ""}>${RC[o].nm}</option>`).join("")}</select></div><em>${esc(bandMeaning(role, k))}</em></div>`;
+  }).join("");
+  $("rBands").querySelectorAll("select").forEach(sel => sel.onchange = () => {
+    R.bands[+sel.dataset.bi] = sel.value;
+    R.frozen = true; updFreezeBtn();
+    setRState("lock", "Dibetulkan secara manual. Tekan Sambung imbasan untuk membaca semula dengan kamera.");
+    renderResistor();
+  });
+  document.querySelectorAll("[data-nb]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.nb === R.nb ? "true" : "false"));
+}
+function mulShift(k, d) { const m = RC[k] ? RC[k].m + d : null; return R_MUL.find(x => RC[x].m === m) || k; }
+document.querySelectorAll("[data-nb]").forEach(b => b.onclick = () => {
+  const nb = +b.dataset.nb;
+  if (nb === R.nb) return;
+  const t = R.bands;
+  R.bands = nb === 5 ? [t[0], t[1], "hitam", mulShift(t[2], -1), t[3]] : [t[0], t[1], mulShift(t[3], 1), t[4]];
+  R.nb = nb; R.frozen = true; updFreezeBtn();
+  setRState("lock", "Bilangan jalur ditukar. Tekan Sambung imbasan untuk membaca semula dengan kamera.");
+  renderResistor();
+});
+$("btnRFreeze").onclick = () => {
+  R.frozen = !R.frozen;
+  if (!R.frozen) { R.hist = []; R.spoken = ""; setRState("scan", "Membaca jalur warna…"); }
+  else setRState("lock", "Bacaan dibekukan.");
+  updFreezeBtn();
+};
+$("btnRFlip").onclick = () => {
+  R.flip = !R.flip;
+  R.hist = [];
+  if (R.frozen) {
+    const res = R.lastRaw && rInterpret(R.lastRaw.bands);
+    if (res) { R.nb = res.nb; R.bands = res.bands; }
+    else {
+      const t = [...R.bands].reverse();
+      if (t.every((k, i) => rOpts(R.nb, i).includes(k))) R.bands = t;
+    }
+    renderResistor(true);
+  }
+  note($("rFb"), "info", R.flip ? "Arah bacaan diterbalikkan: jalur dibaca dari kanan ke kiri." : "Arah bacaan kembali automatik.");
+};
+
+/* Pengesanan warna dengan kamera */
+const rCan = document.createElement("canvas");
+rCan.width = 240; rCan.height = 240;
+const rCtx = rCan.getContext("2d", { willReadFrequently: true });
+const rOv = $("rOv"), rOvCtx = rOv.getContext("2d");
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  let h = 0;
+  if (d) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+  return { h, s: mx ? d / mx : 0, v: mx };
+}
+function rgb2lab(r, g, b) {
+  const f = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  const R1 = f(r), G = f(g), B = f(b);
+  let x = (R1 * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047, y = R1 * 0.2126 + G * 0.7152 + B * 0.0722, z = (R1 * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883;
+  const t = v => v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116;
+  x = t(x); y = t(y); z = t(z);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+function rClassify(r, g, b) {
+  const { h, s, v } = rgb2hsv(r, g, b);
+  if (v < 0.2) return "hitam";
+  if (s < 0.2) { if (v > 0.8) return "putih"; if (v < 0.35) return "hitam"; return "kelabu"; }
+  if (h < 15 || h >= 340) return v < 0.42 ? "perang" : "merah";
+  if (h < 40) return v < 0.5 ? "perang" : (s < 0.55 ? "emas" : "jingga");
+  if (h < 70) return (s < 0.5 || v < 0.6) ? "emas" : "kuning";
+  if (h < 165) return "hijau";
+  if (h < 255) return "biru";
+  return "ungu";
+}
+function rReadFrame() {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const s = Math.min(vw, vh), sx = (vw - s) / 2, sy = (vh - s) / 2;
+  rCtx.save();
+  if (facing === "user") { rCtx.translate(240, 0); rCtx.scale(-1, 1); }  // sama seperti paparan video
+  rCtx.drawImage(video, sx, sy, s, s, 0, 0, 240, 240);
+  rCtx.restore();
+  const w = RG.x1 - RG.x0, hh = RG.y1 - RG.y0;
+  const d = rCtx.getImageData(RG.x0, RG.y0, w, hh).data;
+  const cols = [];
+  for (let x = 0; x < w; x++) {
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let y = 3; y < hh - 3; y++) { const i = (y * w + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    cols.push([r / n, g / n, b / n]);
+  }
+  const sm = cols.map((c, i) => { const a = cols[Math.max(0, i - 1)], z = cols[Math.min(w - 1, i + 1)]; return [0, 1, 2].map(j => (a[j] + c[j] + z[j]) / 3); });
+  const labs = sm.map(c => rgb2lab(c[0], c[1], c[2]));
+  const med = j => { const a = labs.map(l => l[j]).sort((p, q) => p - q); return a[a.length >> 1]; };
+  const body = [med(0), med(1), med(2)];
+  const on = labs.map(l => Math.hypot(l[0] - body[0], l[1] - body[1], l[2] - body[2]) > R_DE);
+  let segs = [], st = -1;
+  for (let x = 0; x <= w; x++) {
+    const o = x < w && on[x];
+    if (o && st < 0) st = x;
+    if (!o && st >= 0) { segs.push([st, x - 1]); st = -1; }
+  }
+  const merged = [];
+  segs.forEach(sg => { const l = merged[merged.length - 1]; if (l && sg[0] - l[1] <= 2) l[1] = sg[1]; else merged.push([...sg]); });
+  segs = merged.filter(([a, b]) => b - a + 1 >= 3 && b - a + 1 <= w * 0.3 && a > 2 && b < w - 3);
+  const bands = segs.map(([a, b]) => {
+    const q = Math.floor((b - a) * 0.25);
+    let r = 0, g = 0, bb = 0, n = 0;
+    for (let x = a + q; x <= b - q; x++) { r += cols[x][0]; g += cols[x][1]; bb += cols[x][2]; n++; }
+    r /= n; g /= n; bb /= n;
+    return { a, b, k: rClassify(r, g, bb) };
+  });
+  return { bands, w };
+}
+function rInterpret(bs) {
+  let n = bs.length;
+  if (n < 3 || n > 6) return null;
+  let ks = bs.map(b => b.k);
+  const gaps = bs.slice(1).map((b, i) => b.a - bs[i].b);
+  const isTolEnd = k => k === "emas" || k === "perak";
+  let rev = false;
+  if (isTolEnd(ks[0]) && !isTolEnd(ks[n - 1])) rev = true;
+  else if (!isTolEnd(ks[n - 1]) && n >= 4 && gaps[0] > gaps[gaps.length - 1] * 1.6) rev = true;  // jalur toleransi biasanya lebih jauh
+  if (R.flip) rev = !rev;
+  if (rev) ks = ks.reverse();
+  if (n === 6) { ks = ks.slice(0, 5); n = 5; }   // jalur ke-6 ialah pekali suhu
+  const nb = n === 3 ? 4 : n;
+  let out = n === 3 ? [ks[0], ks[1], ks[2], "tiada"] : ks.slice();
+  const roles = rRoles(nb);
+  out = out.map((k, i) => {
+    const role = roles[i];
+    if (role === "Toleransi") {
+      if (k === "kelabu" || k === "putih") return "perak";
+      if (k === "kuning" || k === "jingga") return "emas";
+      return R_TOL.includes(k) ? k : null;
+    }
+    if (role === "Pendarab") return R_MUL.includes(k) ? k : null;
+    return (k === "emas" || k === "perak") ? null : k;
+  });
+  return out.some(k => !k) ? null : { nb, bands: out };
+}
+function drawROverlay(raw) {
+  const S = rOv.width / 240, c = rOvCtx;
+  c.clearRect(0, 0, rOv.width, rOv.height);
+  c.save();
+  c.fillStyle = "rgba(27,35,48,.35)";
+  c.fillRect(0, 0, rOv.width, RG.y0 * S - 4);
+  c.fillRect(0, RG.y1 * S + 4, rOv.width, rOv.height);
+  c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 3; c.setLineDash([10, 8]);
+  c.strokeRect(RG.x0 * S, RG.y0 * S, (RG.x1 - RG.x0) * S, (RG.y1 - RG.y0) * S);
+  c.setLineDash([]);
+  c.font = "600 20px system-ui, sans-serif"; c.fillStyle = "#fff"; c.textAlign = "center";
+  c.fillText("Letak badan perintang dalam jalur ini", rOv.width / 2, RG.y0 * S - 18);
+  if (raw) raw.bands.forEach(b => {
+    const x = (RG.x0 + b.a) * S, w = (b.b - b.a + 1) * S, y = (RG.y1 + 8) * S;
+    c.fillStyle = RC[b.k].hex; c.fillRect(x, y, w, 14);
+    c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(x, y, w, 14);
+    c.beginPath(); c.moveTo(x + w / 2, (RG.y1 + 2) * S); c.lineTo(x + w / 2, y); c.stroke();
+  });
+  c.restore();
+}
+function rTick() {
+  if (mode !== "warna") return;
+  if (!stream || video.readyState < 2 || !video.videoWidth) {
+    drawROverlay(null);
+    if (!R.frozen) setRState("", "Hidupkan kamera di atas untuk mula membaca. Anda juga boleh memilih warna jalur sendiri di bawah.");
+    return;
+  }
+  if (R.frozen) { drawROverlay(R.lastRaw); return; }
+  const raw = rReadFrame();
+  R.lastRaw = raw;
+  drawROverlay(raw);
+  const res = rInterpret(raw.bands);
+  R.hist.push(res ? res.nb + ":" + res.bands.join(",") : null);
+  if (R.hist.length > 10) R.hist.shift();
+  if (!res) {
+    const c = raw.bands.length;
+    setRState("scan", c === 0 ? "Tiada jalur dikesan. Dekatkan kamera supaya badan perintang memenuhi jalur panduan."
+      : c < 3 ? `Hanya ${c} jalur dikesan. Tambah cahaya dan elakkan bayang.`
+      : c > 6 ? "Terlalu banyak jalur dikesan. Gunakan latar putih kosong."
+      : "Susunan warna belum masuk akal. Pusingkan perintang atau tekan Terbalikkan arah.");
+    return;
+  }
+  const cnt = {};
+  R.hist.forEach(h => { if (h) cnt[h] = (cnt[h] || 0) + 1; });
+  const best = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  const [nbS, list] = best[0].split(":");
+  R.nb = +nbS; R.bands = list.split(",");
+  renderResistor();
+  if (best[1] >= 6) {
+    setRState("lock", "Bacaan stabil dan dikunci.");
+    const r = rCalc(R.nb, R.bands);
+    if (r && best[0] !== R.spoken) { R.spoken = best[0]; speak("Rintangan " + speakOhm(r.v)); }
+  } else setRState("scan", "Membaca jalur warna… tahan kamera tetap.");
+}
+setInterval(rTick, 200);
+$("rTable").innerHTML = `<tr><th style="text-align:left">Warna</th><th>Digit</th><th>Pendarab</th><th>Toleransi</th></tr>` +
+  R_MUL.map(k => { const c = RC[k]; return `<tr><td><i style="background:${c.hex}"></i>${c.nm}</td><td>${c.d ?? "–"}</td><td>× ${fmtMul(c.m)}</td><td>${c.t ? "±" + c.t + "%" : "–"}</td></tr>`; }).join("") +
+  `<tr><td><i style="background:transparent"></i>Tiada jalur</td><td>–</td><td>–</td><td>±20%</td></tr>`;
+
+/* Latihan kod warna */
+let RQ = null, rqStreak = 0, rqBest = load("ik_rq", 0);
+function newRq() {
+  const sig = E12[Math.floor(Math.random() * E12.length)];
+  const m = Math.floor(Math.random() * 6) - (Math.random() < 0.15 ? 1 : 0);
+  const tol = ["emas", "emas", "perak", "perang"][Math.floor(Math.random() * 4)];
+  const bands = [R_DIG[Math.floor(sig / 10)], R_DIG[sig % 10], R_MUL.find(k => RC[k].m === m), tol];
+  RQ = { bands, v: Math.round(sig * Math.pow(10, m) * 1000) / 1000, done: false };
+  $("rqSvg").innerHTML = resistorSvg(bands, 4);
+  $("rqAns").value = "";
+  hideNote($("rqFb"));
+  $("btnRqCheck").disabled = false;
+  updRqStreak();
+}
+function updRqStreak() { $("rqStreak").textContent = `Betul berturut-turut: ${rqStreak}. Rekod terbaik: ${rqBest}.`; }
+function parseOhm(str) {
+  const s = String(str).trim().toLowerCase().replace(/ω|ohm|\s/g, "").replace(",", ".");
+  const m = s.match(/^(\d*\.?\d*)([rkm]?)(\d*)$/);
+  if (!m || (!m[1] && !m[3]) || (m[3] && !m[2])) return NaN;
+  const mul = { "": 1, r: 1, k: 1e3, m: 1e6 }[m[2]];
+  const num = m[3] ? parseFloat((m[1] || "0") + "." + m[3]) : parseFloat(m[1]);
+  return num * mul;
+}
+$("btnRqCheck").onclick = () => {
+  if (!RQ || RQ.done) return;
+  const x = parseOhm($("rqAns").value);
+  if (isNaN(x)) { note($("rqFb"), "info", "Taip nilai dalam ohm, contohnya 4700, 4.7k atau 4k7."); return; }
+  RQ.done = true;
+  $("btnRqCheck").disabled = true;
+  const ex = rExplain(4, RQ.bands);
+  if (Math.abs(x - RQ.v) <= RQ.v * 0.005 + 1e-9) {
+    rqStreak++;
+    if (rqStreak > rqBest) { rqBest = rqStreak; store("ik_rq", rqBest); }
+    note($("rqFb"), "ok", "Betul! " + ex);
+    speak("Betul");
+  } else {
+    rqStreak = 0;
+    note($("rqFb"), "bad", `Belum tepat. Jawapan ialah ${fmtOhm(RQ.v)}. ${ex}`);
+  }
+  updRqStreak();
+};
+$("rqAns").onkeydown = e => { if (e.key === "Enter") $("btnRqCheck").click(); };
+$("btnRqNew").onclick = newRq;
 
 /* =========================================================
    PAPAN MARKAH
@@ -2441,9 +3072,11 @@ document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   document.querySelectorAll(".view").forEach(p => p.classList.toggle("on", p.id === "view-" + nm));
   locked = null; cand = null; candCount = 0;
   $("viewfinder").classList.remove("locked");
+  $("viewfinder").classList.toggle("rmode", nm === "warna");
+  if (nm === "warna") { renderResistor(true); rTick(); }
   if (nm === "litar") renderMission();
   if (nm === "markah") loadLb();
-  if (nm === "uji") renderMatrix();
+  if (nm === "uji") { renderMatrix(); renderAnalytics(); }
   if (nm === "meter") renderMeter();
   if (nm === "lab") refreshLab();
   if (nm === "latih") renderTrainRows();
@@ -2490,6 +3123,9 @@ async function init() {
   if (await loadSavedTrained()) { /* model latihan dalam aplikasi diutamakan */ }
   renderTrainRows();
   renderMatrix();
+  renderAnalytics();
+  renderResistor(true);
+  newRq();
   newOhm();
   loadExample("kelip"); $("labEx").value = "kelip";
   applyZoom(false);
