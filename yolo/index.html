@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImbasKomp YOLO</title>
+<meta name="claude:search" content="Alat pengesan komponen elektronik untuk kelas. Muat naik gambar breadboard atau guna kamera, dan model YOLO melukis kotak berlabel di sekeliling setiap komponen seperti servo, LED, perintang dan LDR. Boleh guna model dalam pelayar tanpa internet atau model Roboflow dalam talian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141414,#f1eee9);--panel:light-dark(#ffffff,#24211e);--mute:light-dark(#5b5750,#aaa49b);--acc:#c8371e;--line:light-dark(#cfcac2,#3a3631);--soft:light-dark(#f4f2ee,#2c2925)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
+button,label.btn{font:600 16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button.ghost,label.btn.ghost{background:transparent;color:var(--ink)}
+[hidden]{display:none!important}
+button:focus-visible,label.btn:focus-within,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:28px 16px 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+#status{font-weight:600;color:var(--mute)}
+#status.ok{color:var(--ink)}#status.err{color:var(--acc)}
+</style>
+<header>
+  <div>
+    <h1>Imbas seluruh litar</h1>
+    <p>Model YOLO mengesan setiap komponen dalam satu gambar dan melukis kotak di sekelilingnya.</p>
+  </div>
+  <div id="status">Memuatkan model…</div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#111;border-radius:14px;position:relative;aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden}
+.stage canvas{max-width:100%;max-height:100%;display:block}
+.stage video{display:none}
+.empty{color:#cfcac2;text-align:center;padding:24px;max-width:40ch}
+.empty b{display:block;color:#fff;font-size:20px;margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px;align-self:start}
+aside h2{font-size:18px;margin:0}
+.total{font-size:44px;font-weight:700;line-height:1}
+.total small{font-size:15px;font-weight:400;color:var(--mute);display:block;margin-top:4px}
+ul#list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+#list .sw{width:14px;height:14px;border-radius:4px;flex:none}
+#list .n{margin-left:auto;font-weight:700}
+.slider label{display:flex;justify-content:space-between;font-weight:600}
+.slider input{width:100%;height:44px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:0}
+.warn{font-size:14px;margin:0;padding:10px 12px;border-left:4px solid var(--acc);background:light-dark(#fbeee9,#3a221c)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--soft);padding:4px;border-radius:10px}
+.seg button{border:0;background:transparent;color:var(--ink);min-height:44px;padding:4px 8px;font-size:14px;line-height:1.2;flex-direction:column;justify-content:center;gap:0}
+.seg button small{font-weight:400;font-size:12px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] small{color:var(--bg);opacity:.8}
+#keybox{display:grid;gap:8px}
+#keybox input{font:16px "Schibsted Grotesk",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+#keybox .row{display:flex;gap:8px;flex-wrap:wrap}
+#keybox button{font-size:14px;min-height:40px;padding:0 12px}
+</style>
+<main>
+  <section>
+    <div class="stage" id="stage">
+      <div class="empty" id="empty"><b>Tiada gambar lagi</b>Muat naik atau seret gambar breadboard ke sini, atau hidupkan kamera.</div>
+      <canvas id="cv" hidden></canvas>
+      <video id="vid" playsinline muted></video>
+    </div>
+    <div class="bar">
+      <label class="btn" for="file">Muat naik gambar<input id="file" type="file" accept="image/*" hidden></label>
+      <button class="ghost" id="cam" type="button">Hidupkan kamera</button>
+      <button class="ghost" id="snap" type="button" hidden>Imbas sekarang</button>
+    </div>
+  </section>
+  <aside>
+    <div>
+      <h2 style="margin-bottom:8px">Model</h2>
+      <div class="seg" role="group" aria-label="Pilih model">
+        <button type="button" id="m2" aria-pressed="true">v2 dalam pelayar<small>Tanpa internet</small></button>
+        <button type="button" id="m3" aria-pressed="false">v3 Roboflow<small>Perlu internet</small></button>
+      </div>
+      <button type="button" class="ghost" id="keybtn" hidden style="margin-top:8px;font-size:14px;min-height:40px">Urus kunci API</button>
+    </div>
+    <div id="keybox" hidden>
+      <label for="rfkey" style="font-weight:600">Kunci API Roboflow (guru sahaja)</label>
+      <input id="rfkey" type="password" autocomplete="off" placeholder="Tampal kunci di sini">
+      <div class="row"><button type="button" id="savekey">Simpan di komputer ini</button><button type="button" class="ghost" id="delkey">Padam kunci</button></div>
+      <p class="note" id="keymsg">Kunci disimpan dalam pelayar ini sahaja, bukan dalam kod GitHub. Jangan kongsi kunci dengan murid.</p>
+    </div>
+    <div>
+      <h2>Komponen dikesan</h2>
+      <div class="total" id="total">0<small>komponen</small></div>
+    </div>
+    <ul id="list"></ul>
+    <div class="slider">
+      <label for="conf"><span>Had keyakinan</span><span id="confv">50%</span></label>
+      <input id="conf" type="range" min="10" max="90" step="5" value="50">
+      <p class="note">Kotak di bawah had ini disembunyikan. Naikkan untuk kurangkan salah kesan.</p>
+    </div>
+    <p class="warn" id="camwarn" hidden></p>
+    <p class="note" id="modelnote">v2: paling tepat untuk servo, motor AT dan sensor ultrasonik. LED, LDR, pembaz, butang dan perintang masih kerap tersilap. Sahkan jawapan dengan guru.</p>
+    <p class="note">Data: "Our IoT Augmented" (FA23AI02 ObjDetection 2) dan "Motor_recognition" (Esteban Quintero Gómez), Roboflow Universe, CC BY 4.0.</p>
+  </aside>
+</main>
+
+<script src="ort.min.js"></script>
+<script>
+{
+const CLS=[['servo','Motor servo','#d7263d'],['led','LED','#2e9e44'],['buzzer','Pembaz','#1f5fd1'],['motor_dc','Motor AT','#e88a00'],['butang','Butang tekan','#a020a0'],['ldr','LDR','#008b8b'],['ultrasonik','Sensor ultrasonik','#6b3e1c'],['perintang','Perintang','#555555']];
+const IDX=Object.fromEntries(CLS.map((c,i)=>[c[0],i]));
+const SZ=416;
+const RF_MODEL='imbaskomp/1';   // model Roboflow versi 3 (projek ImbasKomp, versi 1)
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
+let sess=null,lastImg=null,lastDets=[],stream=null,looping=false,mode='v2',busy=false;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+function st(t,c){const s=$('status');s.textContent=t;s.className=c||''}
+
+/* ---------- v2: ONNX dalam pelayar ---------- */
+ort.env.wasm.wasmPaths='./';
+ort.env.wasm.numThreads=1;
+async function loadModel(){
+  try{const r=await fetch('model.onnx');if(r.ok&&!(r.headers.get('content-type')||'').includes('html'))return new Uint8Array(await r.arrayBuffer())}catch(e){}
+  const j=await (await fetch('model.json')).json(),s=atob(j.data),u=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  return u;
+}
+loadModel().then(buf=>ort.InferenceSession.create(buf,{executionProviders:['wasm']})).then(s=>{sess=s;if(mode==='v2')st('Model v2 sedia','ok');if(lastImg&&mode==='v2')run(lastImg)}).catch(e=>{if(mode==='v2')st('Model v2 gagal dimuatkan: '+e.message,'err')});
+
+function prep(src,w,h){
+  const r=Math.min(SZ/w,SZ/h),nw=Math.round(w*r),nh=Math.round(h*r),px=(SZ-nw)/2,py=(SZ-nh)/2;
+  const c=document.createElement('canvas');c.width=c.height=SZ;const x=c.getContext('2d');
+  x.fillStyle='rgb(114,114,114)';x.fillRect(0,0,SZ,SZ);x.drawImage(src,px,py,nw,nh);
+  const d=x.getImageData(0,0,SZ,SZ).data,f=new Float32Array(3*SZ*SZ),A=SZ*SZ;
+  for(let i=0;i<A;i++){f[i]=d[i*4]/255;f[i+A]=d[i*4+1]/255;f[i+2*A]=d[i*4+2]/255}
+  return {t:new ort.Tensor('float32',f,[1,3,SZ,SZ]),r,px,py};
+}
+function iou(a,b){const x=Math.max(0,Math.min(a.x2,b.x2)-Math.max(a.x1,b.x1)),y=Math.max(0,Math.min(a.y2,b.y2)-Math.max(a.y1,b.y1)),i=x*y;return i/((a.x2-a.x1)*(a.y2-a.y1)+(b.x2-b.x1)*(b.y2-b.y1)-i)}
+async function detectV2(src,w,h){
+  const p=prep(src,w,h);const out=await sess.run({[sess.inputNames[0]]:p.t});const o=out[sess.outputNames[0]];
+  const [,ch,n]=o.dims,d=o.data,nc=ch-4,boxes=[];
+  for(let i=0;i<n;i++){let best=0,bc=0;for(let c=0;c<nc;c++){const s=d[(4+c)*n+i];if(s>best){best=s;bc=c}}
+    if(best<0.1)continue;const cx=d[i],cy=d[n+i],bw=d[2*n+i],bh=d[3*n+i];
+    boxes.push({c:bc,s:best,x1:(cx-bw/2-p.px)/p.r,y1:(cy-bh/2-p.py)/p.r,x2:(cx+bw/2-p.px)/p.r,y2:(cy+bh/2-p.py)/p.r})}
+  boxes.sort((a,b)=>b.s-a.s);const keep=[];
+  for(const b of boxes){if(keep.every(k=>k.c!==b.c||iou(k,b)<0.45)&&keep.every(k=>iou(k,b)<0.85))keep.push(b)}
+  return keep;
+}
+
+/* ---------- v3: Roboflow Serverless API ---------- */
+async function detectV3(src,w,h){
+  const key=store.get('rf_key');
+  if(!key)throw new Error('Kunci API belum disimpan');
+  const s=Math.min(1,640/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const b64=c.toDataURL('image/jpeg',0.9).split(',')[1];
+  const r=await fetch(`https://serverless.roboflow.com/${RF_MODEL}?api_key=${encodeURIComponent(key)}&confidence=10&overlap=50`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:b64});
+  if(r.status===401||r.status===403)throw new Error('Kunci API ditolak oleh Roboflow');
+  if(!r.ok)throw new Error('Roboflow membalas ralat '+r.status);
+  const j=await r.json();
+  return (j.predictions||[]).filter(p=>p.class in IDX).map(p=>({c:IDX[p.class],s:p.confidence,x1:(p.x-p.width/2)/s,y1:(p.y-p.height/2)/s,x2:(p.x+p.width/2)/s,y2:(p.y+p.height/2)/s}));
+}
+
+/* ---------- lukis dan senarai ---------- */
+function draw(src,w,h){
+  cv.width=w;cv.height=h;ctx.drawImage(src,0,0,w,h);
+  const th=+$('conf').value/100,ds=lastDets.filter(d=>d.s>=th),lw=Math.max(2,w/320),fs=Math.max(13,Math.round(w/45));
+  ctx.font=`600 ${fs}px "Schibsted Grotesk",sans-serif`;
+  for(const d of ds){const [,name,col]=CLS[d.c];ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.strokeRect(d.x1,d.y1,d.x2-d.x1,d.y2-d.y1);
+    const t=`${name} ${Math.round(d.s*100)}%`,tw=ctx.measureText(t).width+10,ty=d.y1>fs+6?d.y1-fs-6:d.y1;
+    ctx.fillStyle=col;ctx.fillRect(d.x1-lw/2,ty,tw,fs+6);ctx.fillStyle='#fff';ctx.fillText(t,d.x1+5,ty+fs)}
+  const cnt={};ds.forEach(d=>cnt[d.c]=(cnt[d.c]||0)+1);
+  $('total').firstChild.nodeValue=ds.length;
+  $('list').innerHTML=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(c=>`<li><span class="sw" style="background:${CLS[c][2]}"></span>${CLS[c][1]}<span class="n">${cnt[c]}</span></li>`).join('')||'<li>Tiada komponen dikesan</li>';
+}
+const dims=img=>[img.naturalWidth||img.videoWidth||img.width,img.naturalHeight||img.videoHeight||img.height];
+async function run(img){
+  lastImg=img;$('empty').hidden=true;cv.hidden=false;
+  const [w,h]=dims(img);
+  if(mode==='v2'){if(!sess){draw(img,w,h);return}lastDets=await detectV2(img,w,h);draw(img,w,h);return}
+  if(busy)return;busy=true;st('Menghantar ke Roboflow…');lastDets=[];draw(img,w,h);
+  try{lastDets=await detectV3(img,w,h);st('Model v3 Roboflow sedia','ok')}
+  catch(e){st(e.message,'err');if(/Kunci/.test(e.message))$('keybox').hidden=false}
+  busy=false;draw(img,w,h);
+}
+
+/* ---------- input ---------- */
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(f)});
+function load(f){stopCam();const im=new Image();im.onload=()=>run(im);im.src=URL.createObjectURL(f)}
+const stage=$('stage');
+stage.addEventListener('dragover',e=>e.preventDefault());
+stage.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/'))load(f)});
+$('conf').addEventListener('input',()=>{$('confv').textContent=$('conf').value+'%';if(lastImg&&!looping){const [w,h]=dims(lastImg);draw(lastImg,w,h)}});
+$('cam').addEventListener('click',async()=>{
+  if(stream){stopCam();return}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}}});
+    vid.srcObject=stream;await vid.play();$('cam').textContent='Matikan kamera';$('snap').hidden=false;$('camwarn').hidden=true;
+    if(mode==='v2'){looping=true;loop()}else{showLive()}
+  }catch(e){const w=$('camwarn');w.hidden=false;w.textContent='Kamera tidak dibenarkan di sini. Muat naik gambar, atau buka halaman ini dari laman ImbasKomp sendiri untuk guna kamera.'}
+});
+$('snap').addEventListener('click',()=>{if(!stream)return;looping=false;const f=document.createElement('canvas');f.width=vid.videoWidth;f.height=vid.videoHeight;f.getContext('2d').drawImage(vid,0,0);stopCam();run(f)});
+async function loop(){if(!looping||!stream||mode!=='v2')return;if(sess&&vid.videoWidth){lastImg=vid;$('empty').hidden=true;cv.hidden=false;lastDets=await detectV2(vid,vid.videoWidth,vid.videoHeight);draw(vid,vid.videoWidth,vid.videoHeight)}requestAnimationFrame(loop)}
+function showLive(){if(!stream)return;if(vid.videoWidth){$('empty').hidden=true;cv.hidden=false;lastDets=[];draw(vid,vid.videoWidth,vid.videoHeight)}requestAnimationFrame(showLive)}
+function stopCam(){looping=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').textContent='Hidupkan kamera';$('snap').hidden=true}
+
+/* ---------- pilih model dan kunci ---------- */
+function setMode(m){
+  mode=m;$('m2').setAttribute('aria-pressed',m==='v2');$('m3').setAttribute('aria-pressed',m==='v3');
+  store.set('imbas_mode',m);
+  $('keybox').hidden=!(m==='v3'&&!store.get('rf_key'));
+  $('keybtn').hidden=m!=='v3';
+  $('modelnote').textContent=m==='v2'
+    ?'v2: paling tepat untuk servo, motor AT dan sensor ultrasonik. LED, LDR, pembaz, butang dan perintang masih kerap tersilap. Sahkan jawapan dengan guru.'
+    :'v3 (Roboflow, 640 piksel): lebih baik untuk perintang dan LED dalam ujian awal. Setiap imbasan dihantar ke Roboflow (perlu internet, guna sedikit kredit). Untuk kamera, tekan "Imbas sekarang".';
+  if(m==='v2')st(sess?'Model v2 sedia':'Memuatkan model…',sess?'ok':'');else st(store.get('rf_key')?'Model v3 Roboflow sedia':'Masukkan kunci API Roboflow',store.get('rf_key')?'ok':'err');
+  if(stream){if(m==='v2'){looping=true;loop()}else{looping=false;showLive()}}
+  else if(lastImg)run(lastImg);
+}
+$('m2').addEventListener('click',()=>setMode('v2'));
+$('m3').addEventListener('click',()=>setMode('v3'));
+$('savekey').addEventListener('click',()=>{const k=$('rfkey').value.trim();if(!k){$('keymsg').textContent='Tampal kunci dahulu.';return}
+  if(store.set('rf_key',k)){$('rfkey').value='';$('keybox').hidden=true;st('Model v3 Roboflow sedia','ok');if(lastImg)run(lastImg)}else $('keymsg').textContent='Pelayar ini tidak membenarkan simpanan. Cuba pelayar lain.'});
+$('delkey').addEventListener('click',()=>{store.del('rf_key');$('rfkey').value='';$('keymsg').textContent='Kunci dipadam dari komputer ini.';if(mode==='v3')st('Masukkan kunci API Roboflow','err')});
+$('keybtn').addEventListener('click',()=>{$('keybox').hidden=!$('keybox').hidden});
+setMode(store.get('imbas_mode')==='v3'?'v3':'v2');
+}
+</script>
+</body>
+</html>
